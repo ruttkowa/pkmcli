@@ -21,6 +21,12 @@ PATCH = fix-only). In-flight work lives in the GitHub Issues of
   open a note with a long URL in a terminal whose background differs from
   the theme and scroll through it: border and footer stay put, no
   differently coloured blocks behind the text.
+- Notes whose `created`/`updated` carry no UTC offset (the documented
+  `2026-06-24T15:30:00` form) are read as local time instead of silently
+  vanishing; the file is left untouched until the next real save. Issue #41.
+  Verify: `TestParseTimestampWithoutZone`,
+  `TestNoteWithoutZoneIsListedAndNotRewritten`; drop such a note into
+  `notes/` and it shows up in Inbox.
 
 ### Changed
 - Release archives are built for linux and darwin on amd64 and arm64

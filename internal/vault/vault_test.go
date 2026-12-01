@@ -374,3 +374,54 @@ func TestNormalizeNotesImportsPlainMarkdownAndLeavesValidNoteUntouched(t *testin
 		t.Fatalf("path is not canonical: %q", imported.Path)
 	}
 }
+
+// TestParseTimestampWithoutZone guards #41: spec.html, README and AGENTS.md
+// document `created: 2026-06-24T15:30:00` (no UTC offset). Such a note used to
+// fail YAML decoding and silently vanish from every list.
+func TestParseTimestampWithoutZone(t *testing.T) {
+	for name, value := range map[string]string{
+		"seconds": "2026-06-24T15:30:00",
+		"minutes": "2026-06-24T15:30",
+		"quoted":  `"2026-06-24T15:30:00"`,
+	} {
+		raw := []byte("---\nid: \"202606241530\"\ntitle: Docker\ncreated: " + value + "\nupdated: " + value + "\nstate: research\n---\nBody\n")
+		n := &Note{}
+		if err := parseNote(raw, n); err != nil {
+			t.Fatalf("%s: parseNote: %v", name, err)
+		}
+		want := time.Date(2026, 6, 24, 15, 30, 0, 0, time.Local)
+		if !n.Created.Equal(want) || !n.Updated.Equal(want) {
+			t.Errorf("%s: created %v updated %v, want %v (local time)", name, n.Created, n.Updated, want)
+		}
+		if n.State != StateResearch || n.Title != "Docker" {
+			t.Errorf("%s: state %q title %q", name, n.State, n.Title)
+		}
+	}
+}
+
+// TestNoteWithoutZoneIsListedAndNotRewritten: the note shows up, and loading
+// or normalizing the vault leaves the file byte-for-byte untouched (#41).
+func TestNoteWithoutZoneIsListedAndNotRewritten(t *testing.T) {
+	v, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(v.NotesDir(), "202606241530 Docker.md")
+	raw := []byte("---\nid: \"202606241530\"\ntitle: Docker\ncreated: 2026-06-24T15:30:00\nupdated: 2026-06-24T15:45:00\nstate: inbox\n---\nBody\n")
+	if err := os.WriteFile(path, raw, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := v.NormalizeNotes(); err != nil {
+		t.Fatalf("NormalizeNotes: %v", err)
+	}
+	notes, err := v.ListAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(notes) != 1 || notes[0].Title != "Docker" {
+		t.Fatalf("ListAll = %d notes, want the Docker note", len(notes))
+	}
+	if got, _ := os.ReadFile(path); string(got) != string(raw) {
+		t.Errorf("file rewritten on load:\n%s", got)
+	}
+}
