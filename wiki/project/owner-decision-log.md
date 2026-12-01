@@ -91,35 +91,6 @@ implementation details; this log only prevents re-litigating the decisions.
   backgrounds); the viewer paints the **theme background on every cell**, like the sidebar, not the
   terminal background. The footer position stays as is (not decided).
 - **#41**: timestamps without a time zone are read as local time; implement now together with #40.
-- **Alignment with Jarvis** (the owner's companion web app; interview 2026-12-01). Goal: the same
-  way of talking to both apps, closest possible to Jarvis, largest delta first.
-  - **Shared prompt profile (JSON):** maintained only in Jarvis, read-only in pkm. pkm ships an
-    embedded default, fetches the profile from a git URL **at start (background) and on command**,
-    keeps the last copy in `~/.config/pkm/` and falls back to it offline. Fetching uses the `git`
-    binary like the #28 backup; no credentials stored. Jarvis has to provide the git-capable source.
-  - **Language:** natural sentences (German and English) as in Jarvis; Jarvis verbs `note`,
-    `show`, `edit`, `goto`, `journal [date]`, `delete` in addition to the pkm verbs; date words
-    (heute, gestern, Freitag, 18.11., ISO); commands switched off in the profile are off in pkm,
-    synonyms included; **abbreviations from a fixed list in the profile** (`e Docker` = edit
-    note Docker, `note` is the default object), ambiguous letters stay unassigned and show the
-    matching commands.
-  - **Comfort and flow:** live suggestion while typing, example sentences, brain dump (one line =
-    one entry), a new note opens in the inline editor, delete via the prompt asks first (trash and
-    undo stay), several hits show a short choice list.
-  - **Unknown input** becomes a new Inbox note; **`task X`** becomes a checkbox in today's daily
-    note.
-  - **Own rules:** only the dictionaries (synonym lists, lookup tables) come to pkm; no rule
-    graphs and no pattern grammar. **No AI fallback**; the non-goal stays.
-  - **Inbox:** review view (one note at a time, one key per destination), **Bubble Up** (snooze
-    with suggestions: this afternoon, tomorrow, in two days, in a week, custom date), a permanent
-    Inbox counter, multi-select.
-  - **Knowledge:** everything stays plain Markdown notes; favorites yes; no note types or custom
-    types. Categories and how frontmatter assigns things are **not decided** and need a separate
-    discussion.
-  - **Projects:** lifecycle active/paused/archived (only active count towards 4), typed project
-    steps, Hemingway Bridge as "what did I do / next steps" with the next step creatable as a task.
-  - **Tasks and days:** backlinks visible (#38) and a day view. No due dates on checkboxes, no
-    calendar grid.
 
 ## See Also
 - [Owner Working Style](owner-working-style.md)
