@@ -51,6 +51,9 @@ reads it through `CLAUDE.md`). Follows the ruttkowa_ai_setup playbook; deviation
   ([wiki/vault/frontmatter.md](wiki/vault/frontmatter.md)).
 - State correct, render wrong: Bubbletea `View()` bugs pass every unit test
   ([wiki/tooling/manual-tui-verification.md](wiki/tooling/manual-tui-verification.md)).
+- Glamour rows can be wider than the wrap width and its resets drop the theme background; views
+  rendering Glamour into a pane use `fitRows`/`clipRows`/`onThemeBg`
+  ([wiki/tui/viewer-rendering.md](wiki/tui/viewer-rendering.md)).
 - `bubbles/textarea` has no selection or per-token styling API; features needing it wait for #4.
 
 ## Exceptions to the playbook

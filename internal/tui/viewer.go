@@ -177,13 +177,14 @@ func (m viewerModel) preRender(width int, titles map[string]bool) viewerModel {
 
 	// Render sticky header (title + meta + separator) separately.
 	if out, herr := r.Render(buildHeaderMd(m.note)); herr == nil {
-		m.renderedHeader = strings.TrimRight(out, "\n")
+		m.renderedHeader = fitRows(strings.TrimRight(out, "\n"), width-2)
 		m.headerLineCount = strings.Count(m.renderedHeader, "\n") + 1
 	}
 
 	// Render scrollable body.
 	body, linkRefs, checkboxRefs, codeRefs, headingRefs, lineRefs := buildBodyMd(m.note, titles, m.folded)
 	if out, berr := r.Render(body); berr == nil && out != "" {
+		out = fitRows(out, width-2)
 		out, m.linkLines = processRenderedLinks(out, linkRefs)
 		m.rendered, m.checkboxLines, m.codeSpans, m.headingLines, m.rawLines = processCheckboxesAndCode(out, checkboxRefs, codeRefs, headingRefs, lineRefs)
 	} else {
@@ -580,9 +581,80 @@ func (m viewerModel) render(width, height int, focused bool) string {
 	return lipgloss.NewStyle().
 		Width(width).
 		Height(height).
+		MaxWidth(width).
+		MaxHeight(height).
 		Background(activeTheme.Bg).
 		Padding(0, 1).
-		Render(sb.String() + indicator)
+		Render(onThemeBg(clipRows(sb.String(), width-2)) + indicator)
+}
+
+// fitRows re-wraps rendered rows wider than limit. Glamour word-wraps prose
+// but leaves unbreakable tokens (a hyphen-free URL, a long word) on one
+// over-wide row, which the pane's final lipgloss Width() then re-wrapped into
+// extra rows, pushing the pane past its frame (#40). Continuation rows keep
+// the row's own indentation. Runs in preRender, before the link/checkbox/code
+// row maps are built, so those maps index the rows that are drawn.
+func fitRows(rendered string, limit int) string {
+	if limit < 1 {
+		return rendered
+	}
+	lines := strings.Split(rendered, "\n")
+	out := make([]string, 0, len(lines))
+	for _, line := range lines {
+		width := xansi.StringWidth(line)
+		if width <= limit {
+			out = append(out, line)
+			continue
+		}
+		plain := xansi.Strip(line)
+		indent := len(plain) - len(strings.TrimLeft(plain, " "))
+		if indent > limit/2 {
+			indent = 0
+		}
+		pad := strings.Repeat(" ", indent)
+		for _, piece := range strings.Split(xansi.Wrap(xansi.Cut(line, indent, width), limit-indent, "/-"), "\n") {
+			out = append(out, pad+strings.TrimRight(piece, " "))
+		}
+	}
+	return strings.Join(out, "\n")
+}
+
+// clipRows cuts every row to limit cells, so nothing a later overlay adds (the
+// block cursor past the end of a full row) can make lipgloss wrap a row (#40).
+func clipRows(s string, limit int) string {
+	lines := strings.Split(s, "\n")
+	for i, l := range lines {
+		lines[i] = xansi.Truncate(l, max(0, limit), "")
+	}
+	return strings.Join(lines, "\n")
+}
+
+// onThemeBg keeps the theme background behind glamour's output. Glamour ends
+// its styled runs with SGR resets, which fall back to the terminal's own
+// background, so the note body sat on a different colour than its frame and
+// the border between the two followed the line lengths (#40). Owner decision
+// 2026-12-01: theme background on every cell.
+func onThemeBg(s string) string {
+	seq := bgSequence(activeTheme.Bg)
+	if seq == "" {
+		return s
+	}
+	r := strings.NewReplacer("\x1b[0m", "\x1b[0m"+seq, "\x1b[m", "\x1b[m"+seq, "\x1b[49m", seq)
+	lines := strings.Split(s, "\n")
+	for i, l := range lines {
+		lines[i] = seq + r.Replace(l)
+	}
+	return strings.Join(lines, "\n")
+}
+
+// bgSequence is the SGR sequence that sets c as background in the active
+// colour profile, or "" when the profile has no colours.
+func bgSequence(c lipgloss.Color) string {
+	p := lipgloss.ColorProfile().Color(string(c)).Sequence(true)
+	if p == "" {
+		return ""
+	}
+	return "\x1b[" + p + "m"
 }
 
 // footerRow lays out left-aligned and right-aligned text in a single row of

@@ -8,6 +8,20 @@ PATCH = fix-only). In-flight work lives in the GitHub Issues of
 
 ## [Unreleased]
 
+### Fixed
+- The note viewer and the GitLab issue detail view keep their frame: rows
+  Glamour cannot wrap (a long URL without hyphens, a long word) are wrapped
+  inside the pane instead of pushing it taller than its border while
+  scrolling, and the whole view uses the theme background instead of a
+  ragged block of terminal background that followed the line lengths.
+  Issue #40.
+  Verify: `TestViewerRenderKeepsFrameWithUnbreakableRows`,
+  `TestViewerRenderedRowsFitContentWidth`,
+  `TestViewerPaintsThemeBackgroundEverywhere`, `TestIssueDetailKeepsFrame`;
+  open a note with a long URL in a terminal whose background differs from
+  the theme and scroll through it: border and footer stay put, no
+  differently coloured blocks behind the text.
+
 ### Changed
 - Release archives are built for linux and darwin on amd64 and arm64
   again; v0.3.0 shipped linux/amd64 only. Windows is not built.

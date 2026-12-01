@@ -120,7 +120,7 @@ func (d *issueDetailPane) markdown() string {
 
 func (d *issueDetailPane) render(width, height int) string {
 	if d.rendered == "" || d.renderWidth != width {
-		d.rendered = renderMarkdownDocument(d.markdown(), width)
+		d.rendered = fitRows(renderMarkdownDocument(d.markdown(), width), width)
 		d.renderWidth = width
 	}
 	lines := strings.Split(strings.TrimRight(d.rendered, "\n"), "\n")
@@ -131,5 +131,5 @@ func (d *issueDetailPane) render(width, height int) string {
 	for len(visible) < height {
 		visible = append(visible, "")
 	}
-	return lipgloss.NewStyle().Width(width).Height(height).Background(activeTheme.Bg).Render(strings.Join(visible, "\n"))
+	return lipgloss.NewStyle().Width(width).Height(height).MaxWidth(width).MaxHeight(height).Background(activeTheme.Bg).Render(onThemeBg(clipRows(strings.Join(visible, "\n"), width)))
 }
