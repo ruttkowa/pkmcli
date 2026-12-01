@@ -2,8 +2,15 @@
 /pkm
 test/
 
-# Claude Code project config
-.claude/
+# Claude Code: settings.json is shared and committed; only machine-local files stay out
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+.claude/cache/
+
+# Secrets (ruttkowa_ai_setup playbook)
+token
+*.token
+.env
 
 # Ephemeral vault state
 *.db
