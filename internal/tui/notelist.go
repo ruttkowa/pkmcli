@@ -64,17 +64,17 @@ func (m noteListModel) render(width, height int, focused bool) string {
 		Background(t.Accent).
 		Foreground(t.AccentFg).
 		Bold(true).
-		Width(width - 2).
+		Width(width-2).
 		Padding(0, 1)
 
 	activeBlurred := lipgloss.NewStyle().
 		Background(t.BlurredBg).
 		Foreground(t.TextPrimary).
-		Width(width - 2).
+		Width(width-2).
 		Padding(0, 1)
 
 	normalStyle := lipgloss.NewStyle().
-		Width(width - 2).
+		Width(width-2).
 		Background(t.Bg).
 		Foreground(t.TextPrimary).
 		Padding(0, 1)

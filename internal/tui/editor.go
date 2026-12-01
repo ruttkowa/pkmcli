@@ -31,7 +31,7 @@ const headingGutterMarker = "▎"
 type focusedField int
 
 const (
-	fldState   focusedField = iota
+	fldState focusedField = iota
 	fldTags
 	fldProject
 	fldBody

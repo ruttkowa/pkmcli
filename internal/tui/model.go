@@ -1365,8 +1365,8 @@ func (m *Model) handleMouseClick(x, y int) tea.Cmd {
 	// Click in main pane area (past sidebar + 1-char gap)
 	if x >= l.sidebarWidth+1 && l.paneWidth > 0 {
 		mainX := x - l.sidebarWidth - 1
-		paneOuter := l.paneWidth + 2        // inner + left+right border
-		slotWidth := paneOuter + 1          // pane outer + gap between panes
+		paneOuter := l.paneWidth + 2 // inner + left+right border
+		slotWidth := paneOuter + 1   // pane outer + gap between panes
 		clickedSplit := mainX / slotWidth
 		if clickedSplit >= len(m.splits) {
 			clickedSplit = len(m.splits) - 1
@@ -1784,7 +1784,7 @@ func (m Model) renderSplits(l layout) string {
 	if paneOuter < 3 {
 		paneOuter = 3
 	}
-	remainder := mw - (n-1) - paneOuter*n
+	remainder := mw - (n - 1) - paneOuter*n
 
 	outerH := l.contentHeight + 2 // height of bordered boxes (for gap sizing)
 
@@ -2423,6 +2423,7 @@ func sortedNotes(v *vault.Vault) []*vault.Note {
 	})
 	return all
 }
+
 type countsRefreshedMsg struct {
 	counts        map[vault.NoteState]int
 	templateCount int
