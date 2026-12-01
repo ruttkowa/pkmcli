@@ -10,7 +10,7 @@ import (
 
 func TestCacheRoundTrip(t *testing.T) {
 	dir := t.TempDir()
-	cache := Cache{Version: 1, FetchedAt: time.Now().Truncate(time.Second), Projects: map[string][]Issue{"group/repo": {{IID: 3, Title: "three"}}}}
+	cache := Cache{Version: 1, FetchedAt: time.Date(2026, 7, 11, 9, 30, 0, 0, time.UTC), Projects: map[string][]Issue{"group/repo": {{IID: 3, Title: "three"}}}}
 	if err := SaveCache(dir, cache); err != nil {
 		t.Fatal(err)
 	}
