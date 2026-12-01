@@ -13,6 +13,9 @@ PATCH = fix-only). In-flight work lives in the GitHub Issues of
   again; v0.3.0 shipped linux/amd64 only. Windows is not built.
   Verify: the next Cut Release run attaches four
   `pkm_<tag>_<os>_<arch>.tar.gz` archives.
+- CI runs `gofmt`, `go vet`, `go test` and the build on every push to main
+  and on pull requests.
+  Verify: the Test workflow is green on main.
 
 ## [0.3.0] - 2026-07-31
 
