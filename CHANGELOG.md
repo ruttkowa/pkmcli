@@ -8,6 +8,8 @@ PATCH = fix-only). In-flight work lives in the GitHub Issues of
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-01
+
 ### Fixed
 - The note viewer and the GitLab issue detail view keep their frame: rows
   Glamour cannot wrap (a long URL without hyphens, a long word) are wrapped

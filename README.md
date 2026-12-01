@@ -22,6 +22,7 @@ A terminal-based Personal Knowledge Management tool — navigate, organize, and 
 - [File watcher](#file-watcher)
 - [Running under tmux / zellij](#running-under-tmux--zellij)
 - [Running tests](#running-tests)
+- [Releases](#releases)
 - [Developer reference (CLI standards)](#developer-reference-cli-standards)
 
 ---
@@ -568,6 +569,12 @@ tags:
 Note body here. [[Wikilinks]] are supported.
 ```
 
+- `created`/`updated` may carry a UTC offset (`2026-06-24T15:30:00+01:00`, what pkm writes) or none
+  (`2026-06-24T15:30:00`, read as local time). Hand-written notes in either form show up.
+- Frontmatter keys pkm does not know — `aliases`, `cssclass`, fields from Obsidian or other tools —
+  are kept on every save, after pkm's own keys.
+- `folder:` holds the metadata folder inside Areas, Research or Archive (see `:move`).
+
 **Tasks:** standard Markdown checkboxes, `- [ ]` / `- [x]`. Plain checkboxes with no metadata are always valid — nothing is rewritten until the box is actually toggled. A checkbox line may optionally carry a completion date and a result, in canonical order `text ✅ YYYY-MM-DD --> result`:
 
 ```
@@ -748,8 +755,18 @@ pkm has its own split-pane system (`:split`, and the Next pane / Pane picker key
 ## Running tests
 
 ```sh
+gofmt -l .        # must print nothing
+go vet ./...
 go test ./...
 ```
+
+CI (`.github/workflows/test.yml`) runs exactly these plus the build on every push to `main` and on
+pull requests.
+
+## Releases
+
+Run the GitHub Actions workflow **Cut Release** with a tag such as `v0.3.1`. It publishes the
+release and attaches `pkm_<tag>_<os>_<arch>.tar.gz` for linux and darwin on amd64 and arm64.
 
 ## Binary flags
 
