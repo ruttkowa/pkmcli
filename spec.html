@@ -12,7 +12,7 @@
 <h2>Implementation Status (as of 2026-07-09)</h2>
 <p> This document is the original design specification. The sections below describe the intended system; not everything is built yet. Shipping today: </p>
 <ul>
-  <li>Vault with Inbox / Projects / Areas / Research / Archive states; PARA-style promotion; max 4 active projects; project detail pages with history; assign-to-project (<code>Shift+P</code>).</li>
+  <li>Vault with Inbox / Areas / Research / Archive states plus projects as soft links; PARA-style promotion; max 4 active projects; project detail pages with history; assign-to-project (<code>Shift+P</code>).</li>
   <li>SQLite index (<code>.pkm/index.db</code>) with FTS5 full-text search; live file watcher with incremental updates.</li>
   <li>Command palette (<code>:</code>) with fuzzy autocomplete: <code>:new</code>, <code>:open</code>, <code>:search</code>, <code>:move</code>, <code>:archive</code>, <code>:delete</code>, <code>:split</code>, <code>:close</code>, <code>:import</code>, <code>:config</code>, <code>:theme</code>, <code>:insert</code>, <code>:new project</code>, <code>:new template</code>, <code>:help</code>, <code>:quit</code>.</li>
   <li>View mode: block-cursor navigation, wiki-link following, checkbox toggle (cursor + Enter, or mouse click), code-block copy via OSC 52, H1–H6 heading styles, mouse-wheel scrolling, and a live save-status footer.</li>
@@ -25,7 +25,7 @@
 <h2>Knowledge Management Model</h2>
 <p> The system follows a PARA-inspired workflow. </p>
 <h3>States</h3>
-<ul> <li>Inbox</li> <li>Projects</li> <li>Areas</li> <li>Research</li> <li>Archive</li> </ul>
+<ul> <li>Inbox</li> <li>Areas</li> <li>Research</li> <li>Archive</li> </ul>
 <h3>Rules</h3>
 <ul> <li>All new notes are created in Inbox.</li> <li>Notes must be explicitly promoted.</li> <li>Maximum of 4 active projects.</li> <li>Archive is the final inactive state.</li> <li>Areas, Research, and Archive may contain metadata folders (not physical directories).</li> <li>Project membership is an independent soft link and does not change a note's location or folder.</li> </ul>
 <h2>Daily Journal</h2>

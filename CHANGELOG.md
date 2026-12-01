@@ -3,11 +3,12 @@
 All notable changes to this project are documented here. Format loosely
 follows [Keep a Changelog](https://keepachangelog.com); versioning is
 [SemVer](https://semver.org) (pre-1.0: MINOR = new feature/feature-batch,
-PATCH = fix-only). See `todo.md` for in-flight work.
+PATCH = fix-only). In-flight work lives in the GitHub Issues of
+`ruttkowa/pkmcli`.
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-07-27
+## [0.3.0] - 2026-07-31
 
 ### Fixed
 - Help content and the breadcrumb are hard-clipped to their single-row
@@ -51,6 +52,13 @@ PATCH = fix-only). See `todo.md` for in-flight work.
   periodic runs stay in the background, have bounded timeouts, support
   cancellation, never persist credentials, and leave local state untouched
   on destination failure. Issue #28.
+
+## [0.2.1] - 2026-07-30
+
+### Changed
+- A GitHub Actions release workflow (`release.yml`) cross-compiles `pkm`
+  and attaches the archives to a published GitHub Release. v0.2.0 predates
+  it and has no binaries; v0.2.1 is the first release that carries them.
 
 ## [0.2.0] - 2026-07-22
 
