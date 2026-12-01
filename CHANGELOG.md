@@ -8,6 +8,12 @@ PATCH = fix-only). In-flight work lives in the GitHub Issues of
 
 ## [Unreleased]
 
+### Changed
+- Release archives are built for linux and darwin on amd64 and arm64
+  again; v0.3.0 shipped linux/amd64 only. Windows is not built.
+  Verify: the next Cut Release run attaches four
+  `pkm_<tag>_<os>_<arch>.tar.gz` archives.
+
 ## [0.3.0] - 2026-07-31
 
 ### Fixed
