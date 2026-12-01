@@ -390,7 +390,7 @@ The verb list reorders a little depending on where you opened it from — e.g. o
 |---|---|---|
 | `:new "Title"` | Create a note in Inbox | `N` |
 | `:new project <name>` | Create a new project — does **not** assign the open note (max 4 active) | — |
-| `:add project <name>` | Assign the open note to a project, creating it if it doesn't exist yet; moves the note to Projects | `P` |
+| `:add project <name>` | Link the open note to a project, creating it if it doesn't exist yet; the note keeps its state and folder | `P` |
 | `:new template "Title"` | Create a new note pre-tagged `template` | — |
 | `:insert <name>` | Insert a template into the open note | `T` |
 | `:insert var <name>` | Insert a variable's value at the cursor — edit mode only | — |
@@ -478,7 +478,7 @@ Projects are named collections of notes with a **4-project limit** (a GTD/PARA c
 ```
 Step 1 — open a note (any state, usually Inbox)
 Step 2 — press P  or  type :add project <name>
-          → note moves to Projects automatically
+          → note is linked to the project and keeps its state and folder
           → project is created if it doesn't exist
           → autosuggest shows existing project names
 Step 3 — the note appears under its project in the sidebar

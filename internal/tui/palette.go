@@ -52,7 +52,7 @@ var allCommands = []cmdDef{
 		slots:   []slotKind{slotTitle},
 	},
 	{
-		name: "add project", sig: "<name>", desc: "Assign the open note to a project (moves to Projects)",
+		name: "add project", sig: "<name>", desc: "Link the open note to a project; it keeps its location",
 		example: `:add project Homelab`,
 		slots:   []slotKind{slotProject},
 	},
