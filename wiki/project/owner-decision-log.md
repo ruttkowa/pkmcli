@@ -84,6 +84,13 @@ implementation details; this log only prevents re-litigating the decisions.
   macOS and Linux.
 - **Adopt the ruttkowa_ai_setup playbook**: `AGENTS.md` canonical with `CLAUDE.md` importing it;
   knowledge in `wiki/`; audit findings fixed directly instead of being filed as issues first.
+- **Playbook exceptions confirmed** as written in `AGENTS.md`: GitHub as forge and tracker (releases
+  and binaries via GitHub Actions), and an agent closes an issue once the Definition of Done is green
+  and a summary comment is posted.
+- **#40 viewer layout**: fix both causes (rows taller/wider than the pane frame, and the two
+  backgrounds); the viewer paints the **theme background on every cell**, like the sidebar, not the
+  terminal background. The footer position stays as is (not decided).
+- **#41**: timestamps without a time zone are read as local time; implement now together with #40.
 
 ## See Also
 - [Owner Working Style](owner-working-style.md)
