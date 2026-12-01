@@ -51,12 +51,45 @@ func parseNote(raw []byte, n *Note) error {
 	fmRaw := rest[:end]
 	n.Body = strings.TrimLeft(rest[end+len("\n"+fmDelimiter):], "\n")
 
-	return yaml.Unmarshal([]byte(withLocalOffsets(fmRaw)), n)
+	fm := []byte(withLocalOffsets(fmRaw))
+	if err := yaml.Unmarshal(fm, n); err != nil {
+		return err
+	}
+	n.extra = unknownKeys(fm)
+	return nil
+}
+
+// knownKeys are the frontmatter keys the Note struct reads and writes.
+var knownKeys = map[string]bool{
+	"id": true, "title": true, "created": true, "updated": true,
+	"state": true, "project": true, "folder": true, "tags": true,
+}
+
+// unknownKeys returns the key/value node pairs of all frontmatter keys pkm
+// does not know, in their original order (#63).
+func unknownKeys(fm []byte) []*yaml.Node {
+	var doc yaml.Node
+	if yaml.Unmarshal(fm, &doc) != nil || len(doc.Content) == 0 || doc.Content[0].Kind != yaml.MappingNode {
+		return nil
+	}
+	pairs := doc.Content[0].Content
+	var extra []*yaml.Node
+	for i := 0; i+1 < len(pairs); i += 2 {
+		if !knownKeys[pairs[i].Value] {
+			extra = append(extra, pairs[i], pairs[i+1])
+		}
+	}
+	return extra
 }
 
 // marshalNote serializes a note back to raw .md bytes.
 func marshalNote(n *Note) ([]byte, error) {
-	fm, err := yaml.Marshal(n)
+	var node yaml.Node
+	if err := node.Encode(n); err != nil {
+		return nil, err
+	}
+	node.Content = append(node.Content, n.extra...) // keep unknown keys (#63)
+	fm, err := yaml.Marshal(&node)
 	if err != nil {
 		return nil, err
 	}

@@ -27,6 +27,12 @@ PATCH = fix-only). In-flight work lives in the GitHub Issues of
   Verify: `TestParseTimestampWithoutZone`,
   `TestNoteWithoutZoneIsListedAndNotRewritten`; drop such a note into
   `notes/` and it shows up in Inbox.
+- Frontmatter keys pkm does not know (`aliases`, `cssclass`, fields from
+  other tools) survive every save, in their original order after pkm's own
+  keys; before, the first save deleted them. Notes without such keys are
+  written byte-for-byte as before. Issue #63.
+  Verify: `TestUnknownFrontmatterKeysSurviveSave`; add `aliases:` to a note,
+  `:move` it, and the key is still there.
 
 ### Changed
 - Release archives are built for linux and darwin on amd64 and arm64

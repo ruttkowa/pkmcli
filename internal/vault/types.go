@@ -1,6 +1,10 @@
 package vault
 
-import "time"
+import (
+	"time"
+
+	"gopkg.in/yaml.v3"
+)
 
 type NoteState string
 
@@ -34,6 +38,10 @@ type Note struct {
 	// Runtime fields (not serialized)
 	Path string `yaml:"-"`
 	Body string `yaml:"-"`
+
+	// extra holds frontmatter keys pkm does not know, as YAML key/value node
+	// pairs in their original order, so a save never deletes them (#63).
+	extra []*yaml.Node
 }
 
 type Vault struct {

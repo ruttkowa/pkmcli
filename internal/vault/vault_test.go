@@ -3,6 +3,7 @@ package vault
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -423,5 +424,44 @@ func TestNoteWithoutZoneIsListedAndNotRewritten(t *testing.T) {
 	}
 	if got, _ := os.ReadFile(path); string(got) != string(raw) {
 		t.Errorf("file rewritten on load:\n%s", got)
+	}
+}
+
+// TestUnknownFrontmatterKeysSurviveSave guards #63: keys pkm does not know
+// (aliases from Obsidian, cssclass, other tools' fields) used to vanish on
+// the first save. They must survive repeated save/load cycles unchanged.
+func TestUnknownFrontmatterKeysSurviveSave(t *testing.T) {
+	v := setupVault(t)
+	path := filepath.Join(v.NotesDir(), "202606241530 Docker.md")
+	raw := "---\nid: \"202606241530\"\ntitle: Docker\naliases:\n  - Container Runtime\n  - Moby\ncreated: 2026-06-24T15:30:00+01:00\nupdated: 2026-06-24T15:45:00+01:00\nstate: inbox\ncssclass: wide\npublish: true\n---\nBody\n"
+	if err := os.WriteFile(path, []byte(raw), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var first string
+	for cycle := 0; cycle < 3; cycle++ {
+		n, err := v.Load(path)
+		if err != nil {
+			t.Fatalf("cycle %d: Load: %v", cycle, err)
+		}
+		n.Tags = []string{"linux"}
+		if err := v.Save(n); err != nil {
+			t.Fatalf("cycle %d: Save: %v", cycle, err)
+		}
+		got, _ := os.ReadFile(path)
+		for _, want := range []string{"aliases:\n    - Container Runtime\n    - Moby\n", "cssclass: wide\n", "publish: true\n", "tags:\n    - linux\n"} {
+			if !strings.Contains(string(got), want) {
+				t.Errorf("cycle %d: missing %q in:\n%s", cycle, want, got)
+			}
+		}
+		if strings.Index(string(got), "aliases:") > strings.Index(string(got), "cssclass:") {
+			t.Errorf("cycle %d: unknown keys lost their order:\n%s", cycle, got)
+		}
+		// Save stamps `updated`, so compare without that line.
+		stable := regexp.MustCompile(`(?m)^updated: .*$`).ReplaceAllString(string(got), "")
+		if cycle == 0 {
+			first = stable
+		} else if stable != first {
+			t.Errorf("cycle %d: output changed between saves:\n%s\nvs\n%s", cycle, got, first)
+		}
 	}
 }
